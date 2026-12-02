@@ -12,10 +12,22 @@ import { GantiPasswordService } from './modules/akun/GantiPasswordService';
 import { KelolaAkunService } from './modules/akun/KelolaAkunService';
 import { AuthController } from './modules/auth/AuthController';
 import { AuthService } from './modules/auth/AuthService';
+import { DashboardController } from './modules/dashboard/DashboardController';
+import { DashboardService } from './modules/dashboard/DashboardService';
 import { JadwalController } from './modules/jadwal/JadwalController';
 import { JadwalService } from './modules/jadwal/JadwalService';
+import { FaskesController } from './modules/layanan/FaskesController';
+import { FaskesService } from './modules/layanan/FaskesService';
+import { IsianPendukungController } from './modules/layanan/IsianPendukungController';
+import { IsianPendukungService } from './modules/layanan/IsianPendukungService';
+import { IsianPendukungValidator } from './modules/layanan/IsianPendukungValidator';
+import { LayananController } from './modules/layanan/LayananController';
+import { LayananService } from './modules/layanan/LayananService';
+import { LayananValidator } from './modules/layanan/LayananValidator';
 import { MonitoringController } from './modules/monitoring/MonitoringController';
 import { MonitoringService } from './modules/monitoring/MonitoringService';
+import { RekapController } from './modules/rekap/RekapController';
+import { RekapService } from './modules/rekap/RekapService';
 import { StatusController } from './modules/status/StatusController';
 import { StatusService } from './modules/status/StatusService';
 
@@ -47,6 +59,8 @@ export class RakitanModul {
 
   /** Semua modul API, urut sesuai nomor fungsi FSD. */
   modul(): Modul[] {
+    const rekap = new RekapService(this.db);
+    const jadwal = new JadwalService(this.db, this.peristiwa);
     return [
       // Status layanan (server dan basis data), tanpa login
       new StatusController(new StatusService(this.db)),
@@ -56,8 +70,12 @@ export class RakitanModul {
       new AkunController(new KelolaAkunService(this.db), new GantiPasswordService(this.db), this.sesi, this.akses),
       // FSD-2.5 Log Aktivitas (Dashboard Monitoring)
       new MonitoringController(new MonitoringService(this.db), this.sesi, this.akses),
-      // Beranda: jadwal kegiatan
-      new JadwalController(new JadwalService(this.db, this.peristiwa), this.sesi, this.akses),
+      new FaskesController(new FaskesService(this.db), this.sesi, this.akses),
+      // FSD-2.26 Rekapitulasi Bulanan
+      new RekapController(rekap, this.sesi, this.akses),
+      // Beranda: ringkasan bulan lalu + jadwal kegiatan
+      new JadwalController(jadwal, this.sesi, this.akses),
+      new DashboardController(new DashboardService(rekap, jadwal), this.sesi, this.akses),
     ];
   }
 }
