@@ -44,6 +44,9 @@ export abstract class PemeriksaanService<S extends Sasaran, P extends Pemeriksaa
   /** petugasId dipakai untuk kolom dicatat_oleh (FK ke petugas). */
   protected abstract buatPemeriksaan(k: Kueri, input: In, sasaran: S, acuan: TabelAcuan, petugasId: string): Promise<P>;
 
+  /** Dipanggil di transaksi yang sama setelah pemeriksaan tersimpan. Bawaan: tidak melakukan apa-apa. */
+  protected async setelahSimpan(_k: Kueri, _sasaran: S): Promise<void> {}
+
   async catat(sasaranId: string, input: In, pengguna: Pengguna): Promise<HasilCatat> {
     const hasil = await this.db.transaksi(pengguna, async (k) => {
       const sasaran = await this.sasaranService.cariEntitas(sasaranId, k); // BR-11
@@ -54,6 +57,7 @@ export abstract class PemeriksaanService<S extends Sasaran, P extends Pemeriksaa
       const pemeriksaan = await this.buatPemeriksaan(k, input, sasaran, acuan, pengguna.petugasId);
       const repo = this.buatRepository(k);
       await repo.simpan(pemeriksaan);
+      await this.setelahSimpan(k, sasaran);
       // Audit trail di transaksi yang sama; ringkasan disusun polimorfis oleh subclass pemeriksaan
       await PencatatAudit.catat(k, pengguna.userId, {
         jenis: 'Input',
