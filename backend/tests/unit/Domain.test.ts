@@ -71,6 +71,10 @@ const acuan = new TabelAcuan([
   },
   { indikator: 'IMT lansia', jenisKelamin: null, usiaMin: null, usiaMax: null, nilaiMin: 18.5, nilaiMax: 25, kategori: 'Normal' },
 ]);
+import { AppError } from '../../src/core/errors/AppError';
+import { IsianPendukung } from '../../src/modules/layanan/IsianPendukung';
+import { IsianPendukungValidator } from '../../src/modules/layanan/IsianPendukungValidator';
+import { LayananValidator } from '../../src/modules/layanan/LayananValidator';
 
 function kode(fn: () => unknown): string[] {
   try {
@@ -352,4 +356,23 @@ test('[OVERLOADING] Pengguna.boleh menerima satu hak atau daftar hak', () => {
   const kader = PabrikPengguna.dari('u1', 'User (Kader)', 'p1');
   assert.equal(kader.boleh(['baca', 'ubah']), true);
   assert.equal(kader.boleh(['baca', 'lihat_log']), false);
+test('Isian pendukung: default Tidak; tujuan rujukan wajib bila rujuk (ERR-VAL-06); catatan maks 500 (ERR-VAL-08)', () => {
+  const isian = IsianPendukung.buat({}, 'p1').toJSON();
+  assert.equal(isian.tbc_batuk, false);
+  assert.equal(isian.status_rujukan, false);
+  assert.deepEqual(
+    kode(() => new IsianPendukungValidator().validasi({ status_rujukan: true, catatan_edukasi: 'x'.repeat(501) })),
+    ['alasan_rujukan:ERR-VAL-01', 'catatan_edukasi:ERR-VAL-08', 'faskes_id:ERR-VAL-06'],
+  );
+  const v = new LayananValidator('balita');
+  assert.deepEqual(
+    kode(() => v.validasi({ layanan: [{ jenis_layanan: 'TTD', tanggal_layanan: '2026-01-01' }] })),
+    [
+      'layanan.0.jenis_layanan:ERR-VAL-01', // TTD hanya untuk ibu (BR-27)
+    ],
+  );
+  assert.deepEqual(
+    kode(() => v.validasi({ layanan: [] })),
+    ['layanan:ERR-VAL-01'],
+  ); // minimal satu layanan
 });
