@@ -35,6 +35,32 @@ export class PemeriksaanBalitaRepository extends PemeriksaanRepository<Pemeriksa
     return b ? Number(b.berat_badan) : null;
   }
 
+  /**
+   * BR-19: status N/T/B semua pemeriksaan satu balita dihitung ulang dari urutan tanggal_periksa lalu created_at.
+   * Diperlukan bila pemeriksaan dicatat mundur (tanggalnya lebih awal dari pemeriksaan yang sudah ada),
+   * karena pemeriksaan sesudahnya ikut berganti pembanding. Logika sama dengan dbo.sp_hitung_ulang_status_bb.
+   */
+  async hitungUlangStatusBb(balitaId: string): Promise<number> {
+    return this.k.jalankan(
+      `WITH urut AS (
+         SELECT pemeriksaan_balita_id, berat_badan,
+                LAG(berat_badan) OVER (ORDER BY tanggal_periksa, created_at, pemeriksaan_balita_id) AS bb_lalu
+           FROM dbo.pemeriksaan_balita
+          WHERE balita_id = @id
+       )
+       UPDATE p
+          SET p.status_berat_badan = CASE WHEN u.bb_lalu IS NULL THEN 'B'
+                                          WHEN u.berat_badan > u.bb_lalu THEN 'N'
+                                          ELSE 'T' END
+         FROM dbo.pemeriksaan_balita p
+         JOIN urut u ON u.pemeriksaan_balita_id = p.pemeriksaan_balita_id
+        WHERE p.status_berat_badan <> CASE WHEN u.bb_lalu IS NULL THEN 'B'
+                                           WHEN u.berat_badan > u.bb_lalu THEN 'N'
+                                           ELSE 'T' END`,
+      { id: balitaId },
+    );
+  }
+
   protected override nilaiData(p: PemeriksaanBalita): Parameter {
     const d = p.props;
     return {

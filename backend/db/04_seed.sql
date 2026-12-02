@@ -124,7 +124,7 @@ VALUES
 -- Ceisya, Oktober: 41 bulan
 ('10000000-0000-0000-0000-000000000001','C0000000-0000-0000-0000-000000000103','E0000000-0000-0000-0000-000000000001','2026-10-15',12.5,91.0,14.0,48.5,'B','Normal','Berat badan normal','Gizi baik','Normal','Normal','A0000000-0000-0000-0000-000000000002'),
 -- Ceisya, November: 42 bulan
-('10000000-0000-0000-0000-000000000002','C0000000-0000-0000-0000-000000000103','E0000000-0000-0000-0000-000000000002','2026-11-12',12.7,92.0,14.0,48.5,'B','Normal','Berat badan normal','Gizi baik','Normal','Normal','A0000000-0000-0000-0000-000000000002'),
+('10000000-0000-0000-0000-000000000002','C0000000-0000-0000-0000-000000000103','E0000000-0000-0000-0000-000000000002','2026-11-12',12.7,92.0,14.0,48.5,'N','Normal','Berat badan normal','Gizi baik','Normal','Normal','A0000000-0000-0000-0000-000000000002'),
 -- Jazzy Tasbiha: 57 bulan
 ('10000000-0000-0000-0000-000000000003','C0000000-0000-0000-0000-000000000203','E0000000-0000-0000-0000-000000000002','2026-11-12',14.0,100.0,14.5,50.0,'B','Normal','Berat badan normal','Gizi baik','Normal','Normal','A0000000-0000-0000-0000-000000000002'),
 -- Kinnas Prasa: 3 bulan
@@ -269,4 +269,8 @@ SELECT u.user_name, u.peran, p.nama AS nama_petugas, 'Posyandu#2026' AS password
  WHERE EXISTS (SELECT 1 FROM dbo.kader kd WHERE kd.petugas_id = p.petugas_id)
  ORDER BY u.peran DESC, u.user_name;
 PRINT 'Seed selesai';
+GO
+
+/* Pengaman BR-19: status N/T/B seluruh pemeriksaan balita diselaraskan dengan urutan tanggal. */
+EXEC dbo.sp_hitung_ulang_status_bb;
 GO

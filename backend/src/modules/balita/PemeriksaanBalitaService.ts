@@ -17,4 +17,9 @@ export class PemeriksaanBalitaService extends PemeriksaanService<Balita, Pemerik
     const bbLalu = await new PemeriksaanBalitaRepository(k).beratSebelumnya(balita.id, input.tanggal_periksa);
     return PemeriksaanBalita.hitung(input, balita, bbLalu, acuan, petugasId);
   }
+
+  /** [OVERRIDING] Pemeriksaan yang dicatat mundur mengubah pembanding pemeriksaan sesudahnya (BR-19). */
+  protected override async setelahSimpan(k: Kueri, balita: Balita): Promise<void> {
+    await new PemeriksaanBalitaRepository(k).hitungUlangStatusBb(balita.id);
+  }
 }
