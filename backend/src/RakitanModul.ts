@@ -12,6 +12,8 @@ import { GantiPasswordService } from './modules/akun/GantiPasswordService';
 import { KelolaAkunService } from './modules/akun/KelolaAkunService';
 import { AuthController } from './modules/auth/AuthController';
 import { AuthService } from './modules/auth/AuthService';
+import { JadwalController } from './modules/jadwal/JadwalController';
+import { JadwalService } from './modules/jadwal/JadwalService';
 import { MonitoringController } from './modules/monitoring/MonitoringController';
 import { MonitoringService } from './modules/monitoring/MonitoringService';
 import { StatusController } from './modules/status/StatusController';
@@ -54,6 +56,8 @@ export class RakitanModul {
       new AkunController(new KelolaAkunService(this.db), new GantiPasswordService(this.db), this.sesi, this.akses),
       // FSD-2.5 Log Aktivitas (Dashboard Monitoring)
       new MonitoringController(new MonitoringService(this.db), this.sesi, this.akses),
+      // Beranda: jadwal kegiatan
+      new JadwalController(new JadwalService(this.db, this.peristiwa), this.sesi, this.akses),
     ];
   }
 }
